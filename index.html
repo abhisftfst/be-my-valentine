@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Story ❤️</title>
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --soft-pink: #ffcad4;
+            --bg-color: #ffeef2;
+            --dark-pink: #d63384;
+            --gold: #ffd700;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color); overflow: hidden;
+        }
+
+        .book { width: 100%; height: 100%; position: relative; }
+
+        .page {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; text-align: center; padding: 20px;
+            box-sizing: border-box; transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            background-color: var(--bg-color); z-index: 1;
+        }
+
+        .page:not(.active) { transform: translateX(100%); }
+        .page.active { transform: translateX(0); z-index: 2; }
+        .page.past { transform: translateX(-100%); }
+
+        /* BUTTONS */
+        .btn-container { margin-top: 30px; display: flex; gap: 15px; justify-content: center; align-items: center; min-height: 200px; }
+        button { padding: 15px 25px; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; transition: transform 0.2s; touch-action: manipulation; }
+        #yesBtn { background-color: var(--primary-pink); color: white; box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4); }
+        #noBtn { background-color: #999; color: white; position: relative; }
+
+        /* MYSTERY BOXES */
+        .reasons-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; perspective: 1000px; }
+        .mystery-box { width: 140px; height: 110px; cursor: pointer; position: relative; transition: transform 0.6s; transform-style: preserve-3d; }
+        .mystery-box.flipped { transform: rotateY(180deg); }
+        .box-front, .box-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+        .box-front { background: linear-gradient(135deg, var(--primary-pink), var(--dark-pink)); color: white; font-size: 2rem; }
+        .box-back { background: white; color: #444; transform: rotateY(180deg); font-size: 0.8rem; font-weight: bold; border: 2px solid var(--primary-pink); }
+
+        /* LAST PAGE SPECIAL ANIMATIONS */
+        .anniversary-photo {
+            width: 80%; max-width: 280px; border: 10px solid white;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.3);
+            animation: floatPhoto 4s ease-in-out infinite, pulseBorder 2s infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes floatPhoto {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 77, 109, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(255, 77, 109, 0.6); }
+        }
+
+        .twinkle {
+            position: fixed; background: white; border-radius: 50%;
+            pointer-events: none; animation: flyAndFade 3s infinite;
+        }
+
+        @keyframes flyAndFade {
+            0% { transform: scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: scale(1.5) translateY(-50px); opacity: 0; }
+        }
+
+        #typewriter {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem; color: var(--dark-pink);
+            font-weight: bold; margin-top: 15px; min-height: 1.5rem;
+        }
+
+        #countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 90%; }
+        .time-block { background: rgba(255, 255, 255, 0.8); padding: 8px; border-radius: 8px; }
+        .time-block span { display: block; font-size: 1.1rem; color: var(--primary-pink); font-weight: bold; }
+        .time-block p { font-size: 0.5rem; margin: 0; color: #888; }
+
+        .kiss-emoji { position: fixed; font-size: 50px; z-index: 2000; animation: kissEffect 1.2s forwards; }
+        @keyframes kissEffect { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(3) translateY(-150px); opacity: 0; } }
+
+        #musicToggle { position: fixed; top: 15px; right: 15px; background: white; border-radius: 50%; width: 40px; height: 40px; z-index: 1000; border: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop><source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg"></audio>
+    <button id="musicToggle" onclick="toggleMusic()">🎵</button>
+
+    <div class="book">
+        <div class="page active" id="p1">
+            <h1>Will you be my Valentine? 🌹</h1>
+            <div class="btn-container">
+                <button id="yesBtn" onclick="celebrate()">YES!</button>
+                <button id="noBtn" ontouchstart="moveButton()" onmouseover="moveButton()" onclick="moveButton()">No</button>
+            </div>
+        </div>
+
+        <div class="page" id="p2">
+            <h1>WOOHOO! 🥰🎉</h1>
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueXh6ZzRyc3BqZzRyc3BqZzRyc3BqZzRyc3BqZzRyc3BqJnB0PWV4dGVybmFsJm1mPTEmZXA9djFfaW50ZXJuYWxfZ2lmX2J5X2lkJmN0PWc/c76IJbxBmyfCg/giphy.gif" width="220" style="border-radius: 15px;">
+            <p onclick="turnPage(3)" style="margin-top:20px; color: var(--dark-pink); font-style: italic;">Tap to open your gifts ➔</p>
+        </div>
+
+        <div class="page" id="p3">
+            <h1>Surprises for You ✨</h1>
+            <div class="reasons-container">
+                <div class="mystery-box" onclick="this.classList.toggle('flipped')"><div class="box-front">🎁</div><div class="box-back">I am very happy to have you my babe 🙃</div></div>
+                <div class="mystery-box" onclick="this.classList.toggle('flipped')"><div class="box-front">💌</div><div class="box-back">you are the only one who showed me what true love looks like 💋🙃</div></div>
+                <div class="mystery-box" onclick="this.classList.toggle('flipped')"><div class="box-front">💖</div><div class="box-back">sorry for the every mistakes I've made babe 🙂</div></div>
+                <div class="mystery-box" onclick="this.classList.toggle('flipped')"><div class="box-front">✨</div><div class="box-back">You are soo beautiful okeyy 🙃</div></div>
+            </div>
+            <p onclick="turnPage(4)" style="margin-top:40px; color: var(--dark-pink); font-style: italic;">One last thing... ➔</p>
+        </div>
+
+        <div class="page" id="p4">
+            <img src="https://i.postimg.cc/XqZdTrnX/IMG-20251109-185911-767.jpg" alt="Us" class="anniversary-photo">
+            <div id="countdown">
+                <div class="time-block"><span id="days">00</span><p>Days</p></div>
+                <div class="time-block"><span id="hours">00</span><p>Hrs</p></div>
+                <div class="time-block"><span id="minutes">00</span><p>Min</p></div>
+                <div class="time-block"><span id="seconds">00</span><p>Sec</p></div>
+            </div>
+            <div id="typewriter"></div>
+        </div>
+    </div>
+
+    <script>
+        let yesSize = 1; let currentPage = 1;
+        const messages = ["Sure? 🥺", "Please? 🌹", "No way! 💔", "Oops! 😋"];
+
+        function turnPage(pageNum) {
+            document.getElementById(`p${currentPage}`).className = 'page past';
+            document.getElementById(`p${pageNum}`).className = 'page active';
+            currentPage = pageNum;
+            if(pageNum === 4) { startFinalAnimations(); }
+        }
+
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            noBtn.innerText = messages[Math.floor(Math.random() * messages.length)];
+            yesSize += 0.25; yesBtn.style.transform = `scale(${yesSize})`;
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = (Math.random() * (window.innerWidth - 100) + 50) + 'px';
+            noBtn.style.top = (Math.random() * (window.innerHeight - 100) + 50) + 'px';
+        }
+
+        function celebrate() {
+            document.getElementById('bgMusic').play().catch(() => {});
+            for(let i=0; i<6; i++) {
+                setTimeout(() => {
+                    const kiss = document.createElement('div');
+                    kiss.className = 'kiss-emoji'; kiss.innerHTML = '💋';
+                    kiss.style.left = (Math.random() * 80 + 10) + 'vw';
+                    kiss.style.top = (Math.random() * 80 + 10) + 'vh';
+                    document.body.appendChild(kiss);
+                    setTimeout(() => kiss.remove(), 1200);
+                }, i * 150);
+            }
+            setTimeout(() => { turnPage(2); }, 800);
+        }
+
+        function startFinalAnimations() {
+            // Typewriter effect
+            const text = "I love you forever... ❤️";
+            let i = 0;
+            const speed = 100;
+            function type() {
+                if (i < text.length) {
+                    document.getElementById("typewriter").innerHTML += text.charAt(i);
+                    i++; setTimeout(type, speed);
+                }
+            }
+            type();
+
+            // Twinkle effect
+            setInterval(() => {
+                const t = document.createElement('div');
+                t.className = 'twinkle';
+                const size = Math.random() * 5 + 2 + 'px';
+                t.style.width = size; t.style.height = size;
+                t.style.left = Math.random() * 100 + 'vw';
+                t.style.top = Math.random() * 100 + 'vh';
+                document.body.appendChild(t);
+                setTimeout(() => t.remove(), 3000);
+            }, 300);
+        }
+
+        function toggleMusic() { const m = document.getElementById('bgMusic'); m.paused ? m.play() : m.pause(); }
+
+        const anniversaryDate = new Date("July 12, 2026 00:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime(); const d = anniversaryDate - now;
+            if (d > 0) {
+                document.getElementById("days").innerText = Math.floor(d / (1000 * 60 * 60 * 24));
+                document.getElementById("hours").innerText = Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById("minutes").innerText = Math.floor((d % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById("seconds").innerText = Math.floor((d % (1000 * 60)) / 1000);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
